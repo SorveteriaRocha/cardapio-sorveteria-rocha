@@ -19,10 +19,14 @@
   }
   const paraMin = (h) => { const [a, b] = h.split(":"); return +a * 60 + +b; };
   const hora = (h) => h.replace(":00", "h").replace(/^0/, "");
+  // Início e fim em minutos; fechar à meia-noite ou depois ("00:00", "01:00") conta como 24h, 25h…
+  const faixa = (h) => { const a = paraMin(h[0]); let b = paraMin(h[1]); if (b <= a) b += 24 * 60; return [a, b]; };
   function horario() {
     const { dia, min } = agoraSP();
-    const h = C.horarios[dia];
-    if (h && min >= paraMin(h[0]) && min < paraMin(h[1])) return { aberto: true, dia, ate: hora(h[1]) };
+    const h = C.horarios[dia], ontem = C.horarios[(dia + 6) % 7];
+    // ainda aberto desde ontem (horário que passa da meia-noite)
+    if (ontem && min < faixa(ontem)[1] - 24 * 60) return { aberto: true, dia, ate: hora(ontem[1]) };
+    if (h && min >= faixa(h)[0] && min < faixa(h)[1]) return { aberto: true, dia, ate: hora(h[1]) };
     let prox = "";
     if (h && min < paraMin(h[0])) prox = `abre hoje às ${hora(h[0])}`;
     else for (let i = 1; i <= 7; i++) {
@@ -41,7 +45,7 @@
     const { min } = agoraSP();
     $("#horarios").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d, i) => {
       const hh = C.horarios[d], hoje = d === hr.dia;
-      const barra = hh ? `<span class="barra" style="--a:${pct(paraMin(hh[0]))}%;--b:${pct(paraMin(hh[1]))}%"></span>` : "";
+      const barra = hh ? `<span class="barra" style="--a:${pct(faixa(hh)[0])}%;--b:${pct(faixa(hh)[1])}%"></span>` : "";
       const agora = hoje ? `<span class="agora" style="--p:${pct(min)}%"></span>` : "";
       return `<li class="${hoje ? "hoje" : ""}" style="--i:${i}"><span class="dia">${DIAS[d]}${hoje ? " <em>hoje</em>" : ""}</span>
         <span class="linha-tempo" aria-hidden="true">${barra}${agora}</span>
@@ -96,23 +100,23 @@
       : cat.capa ? `<span class="leque-capa" aria-hidden="true"><img src="${esc(cat.capa)}" alt="" loading="lazy"></span>`
       : `<span class="leque-cores" aria-hidden="true">${cores.map((c) => `<i style="--c:${cor(c)}"></i>`).join("")}</span>`;
     return `<section class="secao${aberto ? " aberto" : ""}" id="cat-${id}">
-      <h2 class="leque-titulo">
+      <h4 class="leque-titulo">
         <button type="button" class="leque-cab" id="cab-${id}" data-painel="${id}" aria-expanded="${aberto}" aria-controls="corpo-${id}">
           ${capa}
           <span class="leque-texto"><span class="leque-nome">${esc(cat.nome)}</span><span class="leque-resumo">${esc(resumo)}<span class="leque-qtd"> · ${esc(qtdTexto)}</span></span></span>
           <svg class="leque-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
-      </h2>
+      </h4>
       <div class="leque-corpo" id="corpo-${id}" role="region" aria-labelledby="cab-${id}"${aberto ? "" : " inert"}><div class="leque-dentro">${corpo}</div></div>
     </section>`;
   }
 
   /* Picolés recortados que abrem em leque: [altura em %, posição do palito em %] */
-  const LEQUE = {"agua": [[95.72, 69.59], [97.06, 87.02], [96.79, 77.53], [97.06, 64.31], [96.52, 47.13]], "leite": [[98.13, 64.74], [98.4, 59.67], [98.4, 74.0], [98.4, 54.85], [98.4, 50.27]], "zero": [[97, 46.06], [97, 48.9]], "especiais": [[97, 51.11], [97, 51.17], [97, 50.3], [97, 45.75], [97, 49.48], [97, 51.64]], "refri": [[70, 50], [70, 50], [70, 50], [70, 50], [70, 50]], "suco": [[94, 50], [100, 50], [90, 50]]};
+  const LEQUE = {"agua": [[95.72, 69.59], [97.06, 87.02], [96.79, 77.53], [97.06, 64.31], [96.52, 47.13]], "leite": [[98.13, 64.74], [98.4, 59.67], [98.4, 74.0], [98.4, 54.85], [98.4, 50.27]], "zero": [[97, 46.06], [97, 48.9]], "especiais": [[97, 51.11], [97, 51.17], [97, 50.3], [97, 45.75], [97, 49.48], [97, 51.64]]};
   const HD = ["agua", "leite", "zero", "especiais"]; // recortes em alta resolução: fotos/hd-<pasta>-N.webp
   // ângulos do leque conforme a quantidade de picolés (5 → -34, -17, 0, 17, 34)
-  // abertura maior para recortes largos (latas e caixinhas)
-  const ABERTURA = { refri: 52, suco: 30 };
+  // abertura maior para recortes largos, em graus por pasta (ex.: { latas: 52 })
+  const ABERTURA = {};
   const giros = (n, max) => n < 2 ? [0] : Array.from({ length: n }, (_, i) => Math.round((-1 + 2 * i / (n - 1)) * (max || Math.min(34, 8 * n))));
   function lequeHTML(l) {
     const GIRO = giros(LEQUE[l.pasta].length, ABERTURA[l.pasta]);
