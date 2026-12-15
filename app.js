@@ -8,7 +8,10 @@
   const slug = (s) => String(s).replace(/[^a-z0-9-]/gi, "");
   const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-  const TAGS = { "sem-lactose": "Sem lactose", vegano: "Vegano", zero: "Zero açúcar" };
+  const TAGS = { "sem-lactose": "Sem lactose", vegano: "Vegano", zero: "Zero açúcar", "zero-adicao": "Zero adição de açúcar" };
+  // Botões de filtro e as tags que cada um aceita (vegano também é sem lactose)
+  const FILTROS = { "sem-lactose": ["sem-lactose", "vegano"], vegano: ["vegano"], zero: ["zero", "zero-adicao"] };
+  const passaFiltro = (s) => filtro === "todos" || (s.tags || []).some((t) => FILTROS[filtro].includes(t));
 
   /* ---------- Horário ---------- */
   function agoraSP() {
@@ -77,6 +80,7 @@
   const ICONES = {
     agua: { fundo: "#FFE3E0", svg: corpoPicole("#F25C6E", `<path d="M16.5 17c3 1.6 5-1.4 7.5 0s4.5-1.6 7.5 0" fill="none" stroke="#C93A52" stroke-width="1.2"/><g fill="#FFE7A6"><circle cx="21" cy="13" r=".8"/><circle cx="26.5" cy="11" r=".8"/><circle cx="24" cy="21" r=".8"/><circle cx="28" cy="23.5" r=".8"/><circle cx="20.5" cy="24" r=".8"/></g><path class="ic-folha" d="M29 4.5c2.8-1.6 5.5-.6 6.6 1.2-2.6 1.6-5 1.2-6.6-1.2z" fill="#7CC36A" ${L}/>`) + gota(30.5, 30, "#F25C6E") },
     leite: { fundo: "#FCE6EE", svg: corpoPicole("#F4B3C0", `<path d="M16.5 12.5c2 2.4 3.8-.6 5.2 1.2s3.4-1.6 5 .2 3.2-.6 4.8-1.4V10.5a7.5 7.5 0 0 0-15 0z" fill="#FBEFD9" ${L}/>`) + gota(30.5, 30, "#F4B3C0") },
+    recheados: { fundo: "#F6E2E5", svg: corpoPicole("#F3E2B3", `<path d="M21.6 13.5a2.4 2.4 0 0 1 4.8 0v10a2.4 2.4 0 0 1-4.8 0z" fill="#A3243B" ${L}/>`) + gota(30.5, 30, "#A3243B") },
     zero: { fundo: "#E1F3EE", svg: corpoPicole("#F7F1E4", `<path d="M16.5 20h15v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z" fill="#6B3E26" ${L}/>`) + zeroSelo + brilho(13, 14, .9) },
     especiais: { fundo: "#F3E4D7", svg: corpoPicole("#F3E2B3", `<path d="M16.5 10.5a7.5 7.5 0 0 1 15 0V19c-1.4 1.6-2.6-.6-3.8 1.2-1 1.6-2.3 2.6-3.3.6-1-2-2.2.6-3.6-.4-1.2-.8-2.2-.4-4.3-1.4z" fill="#5A3420" ${L}/><g class="ic-granulado"><path d="M20 8l1.8.8M25.5 6.5l.4 1.8M27.5 13l1.6-.9M21.5 15.5l1.5.6" stroke="#F4B3C0" stroke-width="1.4" stroke-linecap="round"/><path d="M23.5 11l1.7.3M28.5 9l.6 1.6" stroke="#8FD3F4" stroke-width="1.4" stroke-linecap="round"/><path d="M19.5 12l.5-1.6" stroke="#F6C31C" stroke-width="1.4" stroke-linecap="round"/></g>`) + gota(18.5, 20.5, "#5A3420") },
     "massa-agua": { fundo: "#EEE2F2", svg: casquinha("#8E5A9B", `<g fill="#4B1F3E"><circle cx="20" cy="21" r=".9"/><circle cx="26" cy="18.5" r=".9"/><circle cx="28.5" cy="23" r=".9"/></g>`) + `<path class="ic-folha" d="M24.5 15c.4-3 2.6-4.6 4.8-4.4-.4 2.8-2.4 4.4-4.8 4.4z" fill="#7CC36A" ${L}/>` },
@@ -103,7 +107,7 @@
       <h4 class="leque-titulo">
         <button type="button" class="leque-cab" id="cab-${id}" data-painel="${id}" aria-expanded="${aberto}" aria-controls="corpo-${id}">
           ${capa}
-          <span class="leque-texto"><span class="leque-nome">${esc(cat.nome)}</span><span class="leque-resumo">${esc(resumo)}<span class="leque-qtd"> · ${esc(qtdTexto)}</span></span></span>
+          <span class="leque-texto"><span class="leque-nome">${esc(cat.nome)}</span><span class="leque-resumo">${esc(resumo)}<span class="leque-qtd">${resumo ? " · " : ""}${esc(qtdTexto)}</span></span></span>
           <svg class="leque-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </h4>
@@ -112,8 +116,10 @@
   }
 
   /* Picolés recortados que abrem em leque: [altura em %, posição do palito em %] */
-  const LEQUE = {"agua": [[95.72, 69.59], [97.06, 87.02], [96.79, 77.53], [97.06, 64.31], [96.52, 47.13]], "leite": [[98.13, 64.74], [98.4, 59.67], [98.4, 74.0], [98.4, 54.85], [98.4, 50.27]], "zero": [[97, 46.06], [97, 48.9]], "especiais": [[97, 51.11], [97, 51.17], [97, 50.3], [97, 45.75], [97, 49.48], [97, 51.64]]};
-  const HD = ["agua", "leite", "zero", "especiais"]; // recortes em alta resolução: fotos/hd-<pasta>-N.webp
+  // Hoje nenhuma categoria usa leque. Para usar, adicione aqui a pasta e a posição de cada recorte,
+  // ex.: { agua: [[95.7, 69.6], [97.1, 87.0]] } para fotos/agua-1.webp e fotos/agua-2.webp
+  const LEQUE = {};
+  const HD = []; // pastas com recortes em alta resolução: fotos/hd-<pasta>-N.webp
   // ângulos do leque conforme a quantidade de picolés (5 → -34, -17, 0, 17, 34)
   // abertura maior para recortes largos, em graus por pasta (ex.: { latas: 52 })
   const ABERTURA = {};
@@ -197,7 +203,7 @@
     // Mais de 10 sabores: mostra 10 e um botão "Ver mais sabores" (na busca/filtro mostra todos)
     const resto = lista.length - LIMITE;
     const mais = resto > 0 && !termo && filtro === "todos"
-      ? `<button type="button" class="ver-mais" data-ver-mais aria-expanded="false"><span>Ver mais ${resto} sabores</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : "";
+      ? `<button type="button" class="ver-mais" data-ver-mais aria-expanded="false"><span>Ver mais ${qtd(resto, "sabor", "sabores")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : "";
     return `${selos}<ul class="picoles${cat.id.startsWith("massa") ? " bolas" : ""}">${chips}</ul>${mais}`;
   }
 
@@ -215,7 +221,7 @@
       const doNome = bate(cat.nome + " " + (cat.rotulo || ""));
       let corpo, resumo, cores;
       if (cat.sabores) {
-        const lista = cat.sabores.filter((s) => (filtro === "todos" || (s.tags || []).includes(filtro)) && (doNome || bate(s.nome)));
+        const lista = cat.sabores.filter((s) => passaFiltro(s) && (doNome || bate(s.nome)));
         if (!lista.length) return "";
         const disp = lista.filter((s) => !s.esgotado).length;
         resumo = cat.rotulo || ""; var conta = qtd(disp, "sabor", "sabores");
@@ -246,7 +252,7 @@
   }
 
   function renderCats() {
-    const f = [["todos", "Todos"], ...Object.entries(TAGS)];
+    const f = [["todos", "Todos"], ...Object.keys(FILTROS).map((k) => [k, TAGS[k]])];
     $("#filtros").innerHTML = f.map(([k, v]) => `<button type="button" data-filtro="${k}" aria-pressed="${k === filtro}">${v}</button>`).join("");
   }
 
@@ -343,7 +349,7 @@
 
   /* ---------- Início ---------- */
   $("#link-mapa").href = $("#link-mapa2").href = C.mapsUrl;
-  $("#link-insta").href = C.instagram;
+  $("#link-insta").href = $("#link-insta-topo").href = C.instagram;
   $("#endereco").textContent = C.endereco.split(" — ")[0] + " · Centro Histórico";
   // Compartilhar o cardápio (menu do celular; no computador, copia o link)
   const comp = $("#compartilhar");

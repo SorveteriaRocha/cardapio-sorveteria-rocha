@@ -134,14 +134,18 @@ img { display: block; max-width: 100%; height: auto; }
 .selo-sub { font-family: var(--texto); font-weight: 600; font-size: 17px; letter-spacing: 5px; fill: var(--creme); text-anchor: middle; }
 .selo-desde { font-size: 13px; letter-spacing: 3px; }
 .selo-nome { font-family: var(--marca); font-weight: 900; font-size: 74px; letter-spacing: 3px; fill: var(--creme); text-anchor: middle; }
-.topo-sub { margin: 16px auto 0; max-width: 34ch; font-size: 15px; line-height: 1.4; color: var(--carvao); }
+.topo-desde { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px auto 0; font-family: var(--marca); font-weight: 900; font-size: 22px; line-height: 1.15; color: var(--carvao); }
+.topo-desde::before, .topo-desde::after { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--carvao); }
+@media (max-width: 340px) { .topo-desde::before, .topo-desde::after { display: none; } }
+.topo-sub { margin: 6px auto 0; max-width: 34ch; font-size: 15px; line-height: 1.4; color: var(--carvao); }
 .topo-info { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; font-size: 14.5px; color: var(--carvao); }
 .status { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.55); font-weight: 600; }
 .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--carvao); box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
 .status.aberto::before { background: #1E8E4E; }
 .status.fechado::before { background: var(--vinho); }
 .link-mapa { padding: 7px 14px; border-radius: 999px; background: var(--carvao); color: var(--creme); font-weight: 600; text-decoration: none; }
-.link-mapa.compartilhar { padding: 5.5px 12.5px; border: 1.5px solid var(--carvao); background: transparent; color: var(--carvao); font-family: inherit; font-size: inherit; line-height: inherit; cursor: pointer; }
+.link-mapa.contorno { display: inline-flex; align-items: center; gap: 6px; padding: 5.5px 12.5px; border: 1.5px solid var(--carvao); background: transparent; color: var(--carvao); font-family: inherit; font-size: inherit; line-height: inherit; cursor: pointer; }
+.link-mapa.contorno svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* ---------- Busca e filtros ---------- */
 .ferramentas { max-width: 640px; margin: 0 auto; padding: 32px 20px 0; }
@@ -180,7 +184,7 @@ main { max-width: 640px; margin: 0 auto; padding: 0 20px; }
 /* Leque de picolés: fechados um atrás do outro, abrem girando a partir do palito */
 .leque-palco { position: relative; margin: 4px auto 10px; max-width: 420px; padding: 22px 0 18px; overflow: hidden; border-radius: 10px; background: var(--fundo-foto); }
 /* selo Rocha no canto das fotos (igual às fotos das taças e bebidas) */
-.leque-palco::after, .casquinha-palco::after, .leque-pacotes::after, .slide.com-selo::after { content: ""; position: absolute; right: 3%; bottom: 3%; width: 20%; aspect-ratio: 900 / 566; background: url(fotos/logo-selo.webp) center / contain no-repeat; pointer-events: none; z-index: 2; }
+.leque-palco::after, .casquinha-palco::after, .leque-pacotes::after, .slide.com-selo::after { content: ""; position: absolute; right: 3%; bottom: 3%; width: 20%; aspect-ratio: 916 / 582; background: url(fotos/logo-selo.webp) center / contain no-repeat; pointer-events: none; z-index: 2; }
 .leque-base { cursor: pointer; -webkit-tap-highlight-color: transparent; position: relative; height: clamp(220px, 58vw, 300px); margin-top: 6px; }
 .leque-picole {
   position: absolute; left: 50%; bottom: 0; pointer-events: none;

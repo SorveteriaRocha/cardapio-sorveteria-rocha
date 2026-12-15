@@ -44,6 +44,7 @@ def fonte(path, tam, peso):
 
 
 LOGO = Image.open("fotos/logo-selo.png").convert("RGBA")
+LOGO = LOGO.crop(LOGO.getbbox())  # tira a folga transparente em volta do selo
 
 # ---------- og.png (1200x630) ----------
 W, H = 1200, 630
