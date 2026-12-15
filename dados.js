@@ -28,6 +28,7 @@ window.CONFIG = {
        tags: "sem-lactose", "vegano", "zero"
        esgotado: true mostra o sabor riscado
        novo: true mostra o selinho "novo" ao lado do sabor
+       casa: true mostra o selinho "da casa" ao lado do sabor
    - itens: lista de produtos { nome, desc }
    - foto: { src, alt } foto no topo da categoria (pasta fotos/), no formato 4:5 (ex.: 1000x1250)
    - fotos: [ { src, alt, legenda, selo } ] várias fotos em carrossel, também 4:5 (selo: true põe o selo Rocha no canto)
@@ -37,15 +38,17 @@ window.CONFIG = {
    - pacotes: { fotos, alt } embalagens recortadas que se abrem e balançam ao toque
    - vitrine: [ { src, alt, altura, vapor, bolhas } ] bebidas recortadas lado a lado
    - casquinha: { src, alt } casquinha recortada que flutua e balança ao toque
-   - leque: { pasta, alt } recortes (fotos/<pasta>-1, -2, ….webp) que abrem em leque; pode ser uma lista de leques
+   - leque: { pasta, alt } recortes que abrem em leque; pode ser uma lista de leques.
+       As pastas agua, leite, zero e especiais usam fotos/hd-<pasta>-1.webp, -2, …
+       Uma pasta nova precisa da posição de cada recorte em LEQUE, no app.js.
    - nota: frase curta abaixo do título
    - grupo: título que separa blocos de categorias
-   - capa: miniatura redonda no cabeçalho (sem capa, usa um desenho) */
+   - capa: foto redonda no cabeçalho da categoria. Só aparece se a categoria não tiver
+       desenho próprio em ICONES (app.js); hoje todas as categorias têm desenho. */
 window.CATEGORIAS = [
   {
     id: "agua",
     grupo: "Picolés",
-    capa: "fotos/capa-agua.webp",
     nome: "Picolés de fruta",
     rotulo: "Base de água",
     nota: "Feitos com fruta, à base de água. Todos sem lactose e veganos.",
@@ -67,7 +70,6 @@ window.CATEGORIAS = [
   {
     id: "leite",
     grupo: "Picolés",
-    capa: "fotos/capa-leite.webp",
     nome: "Picolés cremosos",
     rotulo: "Base de leite",
     nota: "Cremosos, feitos à base de leite.",
@@ -105,7 +107,6 @@ window.CATEGORIAS = [
   {
     id: "zero",
     grupo: "Picolés",
-    capa: "fotos/capa-zero.webp",
     nome: "Picolés zero açúcar",
     rotulo: "Sem açúcar",
     leque: { pasta: "zero", alt: "Picolés Rocha zero açúcar de coco e de chocolate abrindo em leque" },
@@ -117,7 +118,6 @@ window.CATEGORIAS = [
   {
     id: "especiais",
     grupo: "Picolés",
-    capa: "fotos/capa-especiais.webp",
     nome: "Picolés especiais",
     rotulo: "Com cobertura",
     leque: { pasta: "especiais", alt: "Seis picolés especiais Rocha com cobertura abrindo em leque" },
@@ -133,7 +133,6 @@ window.CATEGORIAS = [
   {
     id: "massa-agua",
     grupo: "Sorvetes de massa",
-    capa: "fotos/capa-casquinha-agua.webp",
     casquinha: { src: "fotos/hd-casquinha-agua.webp", alt: "Casquinha Rocha com duas bolas de sorvete de amora" },
     nome: "Massa de fruta",
     rotulo: "Base de água",
@@ -151,7 +150,6 @@ window.CATEGORIAS = [
   {
     id: "massa-leite",
     grupo: "Sorvetes de massa",
-    capa: "fotos/capa-casquinha-leite.webp",
     casquinha: { src: "fotos/hd-casquinha-leite.webp", alt: "Casquinha Rocha com duas bolas de sorvete de menta" },
     nome: "Massa",
     rotulo: "Base de leite",
@@ -206,7 +204,6 @@ window.CATEGORIAS = [
   {
     id: "massa-zero",
     grupo: "Sorvetes de massa",
-    capa: "fotos/capa-casquinha-zero.webp",
     casquinha: { src: "fotos/hd-casquinha-zero.webp", alt: "Casquinha Rocha com duas bolas de sorvete de morango zero açúcar" },
     nome: "Massa zero açúcar",
     rotulo: "Sem açúcar",
@@ -225,7 +222,6 @@ window.CATEGORIAS = [
   {
     id: "massa-premium",
     grupo: "Sorvetes de massa",
-    capa: "fotos/capa-casquinha-premium.webp",
     casquinha: { src: "fotos/hd-casquinha-premium.webp", alt: "Casquinha Rocha com duas bolas de sorvete de caramelo salgado" },
     nome: "Linha premium",
     rotulo: "Sabores especiais",
@@ -241,7 +237,6 @@ window.CATEGORIAS = [
   {
     id: "tacas",
     grupo: "Sobremesas",
-    capa: "fotos/capa-tacas.jpg",
     nome: "Taças",
     rotulo: "Montadas na hora",
     fotos: [
@@ -264,7 +259,6 @@ window.CATEGORIAS = [
   {
     id: "acai",
     grupo: "Sobremesas",
-    capa: "fotos/acai-tigela-selo.jpg",
     nome: "Açaí",
     rotulo: "Na tigela ou no copo",
     fotos: [
@@ -279,7 +273,6 @@ window.CATEGORIAS = [
   {
     id: "bebidas",
     grupo: "Bebidas e para levar",
-    capa: "fotos/capa-bebidas_1.webp",
     nome: "Café e bebidas",
     rotulo: "Quente ou gelado",
     fotos: [
@@ -298,7 +291,6 @@ window.CATEGORIAS = [
   {
     id: "viagem",
     grupo: "Bebidas e para levar",
-    capa: "fotos/capa-viagem.jpg",
     nome: "Para viagem",
     rotulo: "Para casa ou praia",
     fotos: [
