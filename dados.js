@@ -25,7 +25,8 @@ window.CONFIG = {
 
 /* Categorias do cardápio (cada uma abre e fecha como um leque).
    - sabores: lista de sabores, mostrados como picolezinhos coloridos.
-       tags: "sem-lactose", "vegano", "zero"
+       tags: "vegano", "sem-lactose", "zero" (zero açúcar), "zero-adicao" (zero adição de açúcar)
+         O filtro "Sem lactose" já inclui os veganos; o filtro "Zero açúcar" inclui os zero-adicao.
        esgotado: true mostra o sabor riscado
        novo: true mostra o selinho "novo" ao lado do sabor
        casa: true mostra o selinho "da casa" ao lado do sabor
@@ -38,9 +39,8 @@ window.CONFIG = {
    - pacotes: { fotos, alt } embalagens recortadas que se abrem e balançam ao toque
    - vitrine: [ { src, alt, altura, vapor, bolhas } ] bebidas recortadas lado a lado
    - casquinha: { src, alt } casquinha recortada que flutua e balança ao toque
-   - leque: { pasta, alt } recortes que abrem em leque; pode ser uma lista de leques.
-       As pastas agua, leite, zero e especiais usam fotos/hd-<pasta>-1.webp, -2, …
-       Uma pasta nova precisa da posição de cada recorte em LEQUE, no app.js.
+   - leque: { pasta, alt } recortes fotos/<pasta>-1.webp, -2, … que abrem em leque; pode ser uma lista de leques.
+       Hoje nenhuma categoria usa. A pasta precisa da posição de cada recorte em LEQUE, no app.js.
    - nota: frase curta abaixo do título
    - grupo: título que separa blocos de categorias
    - capa: foto redonda no cabeçalho da categoria. Só aparece se a categoria não tiver
@@ -50,34 +50,28 @@ window.CATEGORIAS = [
     id: "agua",
     grupo: "Picolés",
     nome: "Picolés de fruta",
-    rotulo: "Base de água",
-    nota: "Feitos com fruta, à base de água. Todos sem lactose e veganos.",
-    leque: { pasta: "agua", alt: "Cinco picolés de fruta Rocha abrindo em leque" },
+    rotulo: "Veganos",
     sabores: [
-      { nome: "Abacaxi", cor: "#F4E07A", tags: ["sem-lactose", "vegano"] },
-      { nome: "Açaí", cor: "#4B1F3E", tags: ["sem-lactose", "vegano"] },
-      { nome: "Amora", cor: "#5B1E3A", tags: ["sem-lactose", "vegano"] },
-      { nome: "Groselha", cor: "#D7263D", tags: ["sem-lactose", "vegano"] },
-      { nome: "Jabuticaba", cor: "#3B1F3A", tags: ["sem-lactose", "vegano"] },
-      { nome: "Limão", cor: "#CFE6A2", tags: ["sem-lactose", "vegano"] },
-      { nome: "Manga", cor: "#F4A53A", tags: ["sem-lactose", "vegano"] },
-      { nome: "Maracujá", cor: "#F1C232", tags: ["sem-lactose", "vegano"] },
-      { nome: "Melancia", cor: "#F25C6E", tags: ["sem-lactose", "vegano"] },
-      { nome: "Tangerina", cor: "#F39237", tags: ["sem-lactose", "vegano"] },
-      { nome: "Uva", cor: "#8E5A9B", tags: ["sem-lactose", "vegano"] }
+      { nome: "Abacaxi", cor: "#F4E07A", tags: ["vegano"] },
+      { nome: "Açaí", cor: "#4B1F3E", tags: ["vegano"] },
+      { nome: "Amora", cor: "#5B1E3A", tags: ["vegano"] },
+      { nome: "Groselha", cor: "#D7263D", tags: ["vegano"] },
+      { nome: "Jabuticaba", cor: "#3B1F3A", tags: ["vegano"] },
+      { nome: "Limão", cor: "#CFE6A2", tags: ["vegano"] },
+      { nome: "Manga", cor: "#F4A53A", tags: ["vegano"] },
+      { nome: "Maracujá", cor: "#F1C232", tags: ["vegano"] },
+      { nome: "Melancia", cor: "#F25C6E", tags: ["vegano"] },
+      { nome: "Tangerina", cor: "#F39237", tags: ["vegano"] },
+      { nome: "Uva", cor: "#8E5A9B", tags: ["vegano"] }
     ]
   },
   {
     id: "leite",
     grupo: "Picolés",
-    nome: "Picolés cremosos",
-    rotulo: "Base de leite",
-    nota: "Cremosos, feitos à base de leite.",
-    leque: { pasta: "leite", alt: "Cinco picolés cremosos Rocha abrindo em leque" },
+    nome: "Picolés ao leite",
     sabores: [
       { nome: "Abacate", cor: "#B8D08A" },
       { nome: "Africano", cor: "#5A3420" },
-      { nome: "Amarena", cor: "#A3243B" },
       { nome: "Amendoim", cor: "#C99A62" },
       { nome: "Banana", cor: "#F3DE8A" },
       { nome: "Bombom italiano", cor: "#7A4A2A" },
@@ -87,7 +81,6 @@ window.CATEGORIAS = [
       { nome: "Coco", cor: "#F6F2E7" },
       { nome: "Coco com abóbora", cor: "#F2B65A" },
       { nome: "Coco queimado", cor: "#C9965A" },
-      { nome: "Coquinho", cor: "#E9DCC3" },
       { nome: "Creme", cor: "#F3E2B3" },
       { nome: "Creme do céu", cor: "#8FD3F4" },
       { nome: "Gengibre", cor: "#E8D9A8" },
@@ -99,20 +92,27 @@ window.CATEGORIAS = [
       { nome: "Pistache", cor: "#B5C98A" },
       { nome: "Torta de limão", cor: "#E4EDB5" },
       { nome: "Trufado", cor: "#3E2418" },
-      { nome: "Unicórnio", cor: "#C9A7E8" },
-      { nome: "Whey de chocolate", cor: "#6B3E26", novo: true },
-      { nome: "Whey de doce de leite", cor: "#C98A4B", novo: true }
+      { nome: "Unicórnio", cor: "#C9A7E8" }
+    ]
+  },
+  {
+    id: "recheados",
+    grupo: "Picolés",
+    nome: "Picolés recheados",
+    sabores: [
+      { nome: "Amarena", cor: "#A3243B" },
+      { nome: "Coquinho", cor: "#E9DCC3" }
     ]
   },
   {
     id: "zero",
     grupo: "Picolés",
-    nome: "Picolés zero açúcar",
-    rotulo: "Sem açúcar",
-    leque: { pasta: "zero", alt: "Picolés Rocha zero açúcar de coco e de chocolate abrindo em leque" },
+    nome: "Picolés zero e proteicos",
     sabores: [
-      { nome: "Chocolate zero açúcar", cor: "#5A3420", tags: ["zero"] },
-      { nome: "Coco zero açúcar", cor: "#F6F2E7", tags: ["zero"] }
+      { nome: "Chocolate", cor: "#5A3420", tags: ["zero"] },
+      { nome: "Coco", cor: "#F6F2E7", tags: ["zero"] },
+      { nome: "Whey de chocolate", cor: "#6B3E26", novo: true },
+      { nome: "Whey de doce de leite", cor: "#C98A4B", novo: true }
     ]
   },
   {
@@ -120,7 +120,6 @@ window.CATEGORIAS = [
     grupo: "Picolés",
     nome: "Picolés especiais",
     rotulo: "Com cobertura",
-    leque: { pasta: "especiais", alt: "Seis picolés especiais Rocha com cobertura abrindo em leque" },
     sabores: [
       { nome: "Skimo", cor: "#4E2A1A" },
       { nome: "Skimenta", cor: "#7FC8A9" },
@@ -133,26 +132,23 @@ window.CATEGORIAS = [
   {
     id: "massa-agua",
     grupo: "Sorvetes de massa",
-    casquinha: { src: "fotos/hd-casquinha-agua.webp", alt: "Casquinha Rocha com duas bolas de sorvete de amora" },
     nome: "Massa de fruta",
-    rotulo: "Base de água",
-    nota: "Feitos com fruta, à base de água. Todos sem lactose e veganos. No copinho ou no cascão, com 1 ou 2 bolas.",
+    rotulo: "Veganos",
+    nota: "No copinho ou no cascão, com 1 ou 2 bolas.",
     sabores: [
-      { nome: "Abacaxi", cor: "#F4E07A", tags: ["sem-lactose", "vegano"] },
-      { nome: "Açaí", cor: "#4B1F3E", tags: ["sem-lactose", "vegano"] },
-      { nome: "Amora", cor: "#5B1E3A", tags: ["sem-lactose", "vegano"] },
-      { nome: "Cupuaçu", cor: "#E9D7A6", tags: ["sem-lactose", "vegano"] },
-      { nome: "Graviola", cor: "#EEF2DF", tags: ["sem-lactose", "vegano"] },
-      { nome: "Limão", cor: "#CFE6A2", tags: ["sem-lactose", "vegano"] },
-      { nome: "Maracujá", cor: "#F1C232", tags: ["sem-lactose", "vegano"] }
+      { nome: "Abacaxi", cor: "#F4E07A", tags: ["vegano"] },
+      { nome: "Açaí", cor: "#4B1F3E", tags: ["vegano"] },
+      { nome: "Amora", cor: "#5B1E3A", tags: ["vegano"] },
+      { nome: "Cupuaçu", cor: "#E9D7A6", tags: ["vegano"] },
+      { nome: "Graviola", cor: "#EEF2DF", tags: ["vegano"] },
+      { nome: "Limão", cor: "#CFE6A2", tags: ["vegano"] },
+      { nome: "Maracujá", cor: "#F1C232", tags: ["vegano"] }
     ]
   },
   {
     id: "massa-leite",
     grupo: "Sorvetes de massa",
-    casquinha: { src: "fotos/hd-casquinha-leite.webp", alt: "Casquinha Rocha com duas bolas de sorvete de menta" },
-    nome: "Massa",
-    rotulo: "Base de leite",
+    nome: "Massa ao leite",
     nota: "No copinho ou no cascão, com 1 ou 2 bolas. Peça também a cobertura de chocolate.",
     sabores: [
       { nome: "Africano", cor: "#5A3420" },
@@ -204,25 +200,22 @@ window.CATEGORIAS = [
   {
     id: "massa-zero",
     grupo: "Sorvetes de massa",
-    casquinha: { src: "fotos/hd-casquinha-zero.webp", alt: "Casquinha Rocha com duas bolas de sorvete de morango zero açúcar" },
-    nome: "Massa zero açúcar",
-    rotulo: "Sem açúcar",
+    nome: "Massa zero adição de açúcar",
     nota: "No copinho ou no cascão, com 1 ou 2 bolas.",
     sabores: [
-      { nome: "Chocolate", cor: "#5A3420", tags: ["zero"] },
-      { nome: "Coco", cor: "#F6F2E7", tags: ["zero"] },
-      { nome: "Creme", cor: "#F3E2B3", tags: ["zero"] },
-      { nome: "Iogurte com maracujá", cor: "#F3DE8A", tags: ["zero"] },
-      { nome: "Iogurte com morango", cor: "#F4C6CF", tags: ["zero"] },
-      { nome: "Morango", cor: "#F4B3C0", tags: ["zero"] },
-      { nome: "Ninho trufado", cor: "#E7D3B6", tags: ["zero"] },
-      { nome: "Pistache", cor: "#B5C98A", tags: ["zero"] }
+      { nome: "Chocolate", cor: "#5A3420", tags: ["zero-adicao"] },
+      { nome: "Coco", cor: "#F6F2E7", tags: ["zero-adicao"] },
+      { nome: "Creme", cor: "#F3E2B3", tags: ["zero-adicao"] },
+      { nome: "Iogurte com maracujá", cor: "#F3DE8A", tags: ["zero-adicao"] },
+      { nome: "Iogurte com morango", cor: "#F4C6CF", tags: ["zero-adicao"] },
+      { nome: "Morango", cor: "#F4B3C0", tags: ["zero-adicao"] },
+      { nome: "Ninho trufado", cor: "#E7D3B6", tags: ["zero-adicao"] },
+      { nome: "Pistache", cor: "#B5C98A", tags: ["zero-adicao"] }
     ]
   },
   {
     id: "massa-premium",
     grupo: "Sorvetes de massa",
-    casquinha: { src: "fotos/hd-casquinha-premium.webp", alt: "Casquinha Rocha com duas bolas de sorvete de caramelo salgado" },
     nome: "Linha premium",
     rotulo: "Sabores especiais",
     nota: "No copinho ou no cascão, com 1 ou 2 bolas.",
@@ -231,7 +224,7 @@ window.CATEGORIAS = [
       { nome: "Caramelo salgado", cor: "#C98A4B" },
       { nome: "Mousse de maracujá trufado", cor: "#F1C232", novo: true },
       { nome: "Pistacchio premium", cor: "#9DB86A" },
-      { nome: "Super Black", cor: "#1E1B1A", tags: ["sem-lactose", "vegano"] }
+      { nome: "Super Black", cor: "#1E1B1A", tags: ["vegano"] }
     ]
   },
   {
@@ -261,10 +254,6 @@ window.CATEGORIAS = [
     grupo: "Sobremesas",
     nome: "Açaí",
     rotulo: "Na tigela ou no copo",
-    fotos: [
-      { src: "fotos/acai-tigela-selo.jpg", alt: "Açaí na tigela branca Sorvetes Rocha", legenda: "Açaí na tigela" },
-      { src: "fotos/acai-copo.jpg", alt: "Açaí no copo com leite em pó", legenda: "Açaí no copo" }
-    ],
     itens: [
       { nome: "Açaí na tigela" },
       { nome: "Açaí no copo", desc: "300 ml ou 500 ml" }
@@ -275,12 +264,6 @@ window.CATEGORIAS = [
     grupo: "Bebidas e para levar",
     nome: "Café e bebidas",
     rotulo: "Quente ou gelado",
-    fotos: [
-      { src: "fotos/bebida-cafe-selo.webp", alt: "Xícara de café", legenda: "Café" },
-      { src: "fotos/bebida-agua-selo.webp", alt: "Garrafas de água mineral sem gás e com gás", legenda: "Água sem gás e com gás" },
-      { src: "fotos/bebida-refri-selo.webp", alt: "Latas de Coca-Cola, Guaraná Antarctica, Fanta laranja, Fanta uva e Sprite", legenda: "Refrigerantes" },
-      { src: "fotos/bebida-suco-selo.webp", alt: "Latas de suco Del Valle de uva, manga, pêssego, goiaba e maracujá", legenda: "Sucos Del Valle em lata" }
-    ],
     itens: [
       { nome: "Café" },
       { nome: "Água", desc: "Sem gás ou com gás" },
